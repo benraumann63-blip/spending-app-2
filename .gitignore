@@ -1,0 +1,3 @@
+# Never commit real bank files. Only made-up test files are allowed.
+*.csv
+!tests/fixtures/*.csv
