@@ -1,103 +1,99 @@
-// Step 1: open a CSV, remember a summary of it, and check the phone.
+// Starts the app and switches between screens.
 
-import { describeCsv } from './core/csvinfo.js';
-import { load, save, remove } from './db.js';
+import { h, card, note, button } from './ui/dom.js';
+import { data, status, load, onChange } from './store.js';
+import { recordLaunch } from './diag.js';
+import { renderHome } from './ui/home.js';
+import { renderSubscriptions } from './ui/subscriptions.js';
+import { renderTransactions } from './ui/transactions.js';
+import { renderSettings, phone } from './ui/settings.js';
 
-const KEY = 'lastFile';
-const MAX_BYTES = 10 * 1024 * 1024;
+const SCREENS = {
+  home: ['Spending', renderHome],
+  subscriptions: ['Subscriptions', renderSubscriptions],
+  transactions: ['Transactions', renderTransactions],
+  settings: ['Settings', renderSettings],
+};
+let current = 'home';
 
-const $ = (id) => document.getElementById(id);
+const view = document.getElementById('view');
 
-// textContent is used everywhere, so file contents are never run as page code.
-function showMessage(text, isError = false) {
-  $('message').textContent = text;
-  $('message').className = isError ? 'error' : '';
-}
-
-function showSaved(file) {
-  $('saved').hidden = !file;
-  $('nothing-saved').hidden = Boolean(file);
-  if (!file) return;
-  $('saved-name').textContent = file.name;
-  $('saved-bank').textContent = file.bank;
-  $('saved-rows').textContent = file.rowCount;
-  $('saved-when').textContent = new Date(file.savedAt).toLocaleString('en-GB');
-  $('saved-columns').textContent = file.columns.join(', ');
-}
-
-async function openFile(event) {
-  const input = event.target;
-  const file = input.files[0];
-  input.value = ''; // lets you choose the same file again
-  if (!file) return;
-
-  try {
-    if (file.size > MAX_BYTES) throw new Error('That file is over 10 MB, which is too big for a bank export.');
-    const summary = describeCsv(await file.text());
-    const record = { name: file.name, savedAt: Date.now(), ...summary };
-    await save(KEY, record);
-    showSaved(record);
-    showMessage('Saved on this phone.');
-  } catch (error) {
-    showMessage(`Nothing saved. ${error.message}`, true);
+// Messages about the phone's storage, shown above every screen.
+function banners() {
+  if (status.restored) {
+    return [h('p', { class: 'card warning' }, 'The database was empty, so your data was put back from the second copy. Save a backup now.')];
   }
-}
-
-async function forgetFile() {
-  try {
-    await remove(KEY);
-    showSaved(null);
-    showMessage('Forgotten.');
-  } catch (error) {
-    showMessage(`Could not delete it. ${error.message}`, true);
+  if (status.lost) {
+    return [h('p', { class: 'card warning' },
+      `Data saved on ${new Date(status.lost).toLocaleString('en-GB')} has gone, so the phone cleared this app. Restore your backup in Settings.`)];
   }
+  return [];
 }
 
-function checkInstalled() {
-  const installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  $('check-installed').textContent = installed ? 'Yes' : 'No';
-  $('install-hint').hidden = installed;
+function render() {
+  const [title, screen] = SCREENS[current];
+  document.getElementById('title').textContent = title;
+  for (const tab of document.querySelectorAll('[data-screen]')) {
+    tab.setAttribute('aria-current', tab.dataset.screen === current ? 'page' : 'false');
+  }
+  let content;
+  if (status.state === 'loading') content = [note('Loading your data…')];
+  else if (status.state === 'failed') {
+    content = [card('Your data could not be read',
+      h('p', {}, 'It is probably still there. Close the app completely and open it again, or try now.'),
+      note(status.error),
+      button('Try again', load))];
+  } else content = [...banners(), ...screen(go)];
+  view.replaceChildren(...content.flat(3).filter(Boolean));
 }
 
-// Asks the phone not to clear the app's data when space runs low.
-async function checkStorage() {
-  let answer = 'Not supported';
-  try {
-    if (navigator.storage?.persist) {
+function go(name) {
+  current = name;
+  render();
+  window.scrollTo(0, 0);
+}
+
+function checkPhone() {
+  phone.installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  document.getElementById('install-hint').hidden = phone.installed || data.transactions.length > 0;
+
+  // Ask the phone not to clear the app's data.
+  (async () => {
+    try {
       const granted = (await navigator.storage.persisted()) || (await navigator.storage.persist());
-      answer = granted ? 'Yes' : 'Not guaranteed';
+      phone.protected = granted ? 'Yes' : 'Not guaranteed';
+    } catch {
+      phone.protected = 'Could not check';
     }
-  } catch {
-    answer = 'Could not check';
-  }
-  $('check-storage').textContent = answer;
-}
+    if (current === 'settings') render();
+  })();
 
-async function checkOffline() {
-  if (!('serviceWorker' in navigator)) {
-    $('check-offline').textContent = 'Not supported';
-    return;
-  }
-  try {
-    await navigator.serviceWorker.register('sw.js');
-    await navigator.serviceWorker.ready; // app files are now saved on the phone
-    $('check-offline').textContent = 'Yes';
-  } catch {
-    $('check-offline').textContent = 'No';
-  }
+  // Save the app's own files so it opens without internet.
+  (async () => {
+    try {
+      await navigator.serviceWorker.register('sw.js');
+      await navigator.serviceWorker.ready;
+      phone.offline = 'Yes';
+    } catch {
+      phone.offline = 'No';
+    }
+    if (current === 'settings') render();
+  })();
 }
 
 async function start() {
-  $('file-input').addEventListener('change', openFile);
-  $('forget').addEventListener('click', forgetFile);
-  checkInstalled();
-  checkStorage();
-  checkOffline();
-  try {
-    showSaved(await load(KEY));
-  } catch (error) {
-    showMessage(`Could not read saved data. ${error.message}`, true);
+  document.getElementById('not-started').remove(); // the code is running
+  recordLaunch();
+  for (const tab of document.querySelectorAll('[data-screen]')) {
+    tab.addEventListener('click', () => go(tab.dataset.screen));
   }
+  onChange(render);
+  // Check again when you switch back: this is when iPhones drop the database connection.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && !document.querySelector('dialog')) load();
+  });
+  await load();
+  checkPhone();
 }
 
 start();

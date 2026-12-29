@@ -23,49 +23,30 @@
 </head>
 <body>
   <main>
-    <h1>Spending</h1>
+    <h1 id="title">Spending</h1>
+
+    <!-- Removed as soon as the app's code runs. Appears if it never does. -->
+    <p id="not-started" class="card warning not-started">
+      The app has not started. If the address begins with <strong>file://</strong> or C:, open your
+      web address instead. Otherwise close the app and open it again.
+    </p>
 
     <p id="install-hint" class="card warning" hidden>
       First add this to your Home Screen: tap Share, then <strong>Add to Home Screen</strong>.
-      Open it from the new icon before adding a file. Safari and the app store data separately.
+      Open it from the new icon before importing. Safari and the app store data separately.
     </p>
 
-    <section class="card">
-      <h2>Open a bank file</h2>
-      <p class="muted">Choose a CSV from Monzo or NatWest. It stays on this phone.</p>
-      <label class="button">
-        Choose CSV
-        <input id="file-input" type="file" accept=".csv,.txt,text/csv,text/plain">
-      </label>
-      <p id="message" role="status"></p>
-    </section>
-
-    <section class="card">
-      <h2>Last file remembered</h2>
-      <p id="nothing-saved" class="muted">Nothing yet.</p>
-      <div id="saved" hidden>
-        <dl>
-          <dt>File</dt><dd id="saved-name"></dd>
-          <dt>Bank</dt><dd id="saved-bank"></dd>
-          <dt>Rows</dt><dd id="saved-rows"></dd>
-          <dt>Added</dt><dd id="saved-when"></dd>
-        </dl>
-        <p class="muted">Columns: <span id="saved-columns"></span></p>
-        <button id="forget" type="button" class="button secondary">Forget this file</button>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>Phone check</h2>
-      <dl>
-        <dt>Opened from Home Screen</dt><dd id="check-installed">Checking…</dd>
-        <dt>Storage protected</dt><dd id="check-storage">Checking…</dd>
-        <dt>Ready to work offline</dt><dd id="check-offline">Checking…</dd>
-      </dl>
-    </section>
-
-    <p class="muted version">Step 1 test · version 0.1.0</p>
+    <div id="view"></div>
   </main>
+
+  <p id="toast" role="status" aria-live="polite"></p>
+
+  <nav aria-label="Screens">
+    <button type="button" data-screen="home">Home</button>
+    <button type="button" data-screen="subscriptions">Subs</button>
+    <button type="button" data-screen="transactions">Payments</button>
+    <button type="button" data-screen="settings">Settings</button>
+  </nav>
 
   <script type="module" src="js/app.js"></script>
 </body>
