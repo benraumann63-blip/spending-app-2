@@ -4,7 +4,7 @@ import * as db from './db.js';
 import { readDiag, readSafetyCopy, keepSafetyCopy } from './diag.js';
 import { todayISO, monthOf, monthStart, addMonths } from './core/dates.js';
 import { makeCategoriser } from './core/categorise.js';
-import { merchantKey } from './core/merchants.js';
+import { merchantKey, cleanNatWestMerchant } from './core/merchants.js';
 import { planImport } from './core/importer.js';
 import { findTransfers, markPair } from './core/transfers.js';
 import { detectSubscriptions, attachDecisions, chargedAfterCancel } from './core/subscriptions.js';
@@ -74,6 +74,17 @@ export async function load() {
       } else {
         status.lost = readDiag().lastDataSaveAt ?? null;
       }
+    }
+
+    // Shop names are worked out from the bank's text. If a newer version of the app reads
+    // that text better, names already stored are corrected here.
+    const renamed = next.transactions
+      .filter((t) => t.source === 'natwest' && t.merchant !== cleanNatWestMerchant(t.rawDescription))
+      .map((t) => ({ ...t, merchant: cleanNatWestMerchant(t.rawDescription) }));
+    if (renamed.length) {
+      await withTimeout(db.writeChanges({ put: { transactions: renamed } }));
+      const byId = new Map(renamed.map((t) => [t.id, t]));
+      next = { ...next, transactions: next.transactions.map((t) => byId.get(t.id) ?? t) };
     }
 
     data = next;

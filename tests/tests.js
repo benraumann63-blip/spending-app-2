@@ -85,6 +85,20 @@ test('NatWest file: two accounts, round-ups, no full account numbers', () => {
   equal(cleanNatWestMerchant('ALDI STORES 1234 ,LEEDS ,GB'), 'ALDI STORES');
 });
 
+test('NatWest card payments, faster payments and money in are named by the payee', () => {
+  const file = parseBankFile(NATWEST
+    + natRow('10 Dec 2026', '0487 09DEC26 D , CITY CINEMA , LONDON GB', -12.99)
+    + natRow('11 Dec 2026', 'SAM SMITH, taxi , VIA MOBILE - LVP , FP 14/11/26 10 , 11111001111168000N', -5, 'DPC')
+    + natRow('11 Dec 2026', 'ALEX JONES, CALENDAR , FP 02/11/26 2841 , 11111111111111111', 12.55, 'BAC'));
+  equal(file.transactions.map((t) => t.merchant), ['CITY CINEMA', 'SAM SMITH', 'ALEX JONES']);
+  equal(['4821 03DEC26 C , NETFLIX.COM , LONDON GB', '4821 03DEC26 DELIVEROO ,LONDON', '0487 09DEC26 D TESCO STORES 3321']
+    .map(cleanNatWestMerchant), ['NETFLIX.COM', 'DELIVEROO', 'TESCO STORES']);
+  const monthly = ['03 Sep', '03 Oct', '03 Nov', '03 Dec']
+    .map((day) => natRow(`${day} 2026`, `4821 ${day.replace(' ', '').toUpperCase()}26 C , SOME CLUB , LEEDS GB`, -8)).join('');
+  const rows = planImport(parseBankFile(NATWEST + monthly), [], [], 'a').fresh;
+  equal(detectSubscriptions(rows, '2026-12-20').map((s) => [s.merchant, s.frequency]), [['SOME CLUB', 'monthly']]);
+});
+
 test('wrong files are refused and a bad row stops the whole import', () => {
   throws(() => parseBankFile(''), 'empty');
   throws(() => parseBankFile('%PDF-1.7'), 'not a CSV');

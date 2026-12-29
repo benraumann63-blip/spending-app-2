@@ -7,7 +7,7 @@ import { readDiag } from '../diag.js';
 import { formatPounds, parsePence } from '../core/money.js';
 import { formatDate, isISODate } from '../core/dates.js';
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.0.1';
 
 // Filled in by app.js once the phone has answered.
 export const phone = { installed: false, protected: 'Checking…', offline: 'Checking…' };

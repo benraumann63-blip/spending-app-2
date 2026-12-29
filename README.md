@@ -4,12 +4,12 @@ A dark iPhone Home Screen app that reads Monzo and NatWest CSV files and shows t
 
 **Never upload a bank CSV or a backup file to GitHub.** The site is public.
 
-## Update the app on GitHub (to version 1.0.0)
+## Update the app on GitHub (to version 1.0.1)
 
 1. Right-click `spending-app.zip`, choose **Extract All**.
 2. On github.com open your `spending-app` repository, then **Add file → Upload files**.
 3. Drag in **everything inside** the extracted folder, keeping the folders (`css`, `icons`, `js`, `tests`). Choose **Commit changes**.
-4. Wait two minutes. On your iPhone open the app from the Home Screen icon, close it completely, and open it again. **Settings** (bottom right) should end with **Version 1.0.0**.
+4. Wait two minutes. On your iPhone open the app from the Home Screen icon, close it completely, and open it again. **Settings** (bottom right) should end with **Version 1.0.1**.
 
 Keep your existing Home Screen icon. A new one would start empty.
 
@@ -40,7 +40,7 @@ A month counts as complete only when both banks cover all of it. Savings are mea
 
 ## Known limits
 
-- NatWest shop and Direct Debit names are cleaned by guesswork, because no real examples of those rows have been seen yet.
+- NatWest Direct Debit names are cleaned by guesswork, because no real example has been seen yet.
 - Delivery fees are not shown separately; bank files give one total per order.
 - Subscriptions need about three payments to be found (two for yearly ones).
 - Marking something cancelled does not cancel it with the company.
