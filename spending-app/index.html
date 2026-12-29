@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Only this app's own files may load: nothing can be sent to another site. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Spending</title>
+
+  <!-- Dark mode and Home Screen settings -->
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0e1013">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Spending">
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main>
+    <h1>Spending</h1>
+
+    <p id="install-hint" class="card warning" hidden>
+      First add this to your Home Screen: tap Share, then <strong>Add to Home Screen</strong>.
+      Open it from the new icon before adding a file. Safari and the app store data separately.
+    </p>
+
+    <section class="card">
+      <h2>Open a bank file</h2>
+      <p class="muted">Choose a CSV from Monzo or NatWest. It stays on this phone.</p>
+      <label class="button">
+        Choose CSV
+        <input id="file-input" type="file" accept=".csv,.txt,text/csv,text/plain">
+      </label>
+      <p id="message" role="status"></p>
+    </section>
+
+    <section class="card">
+      <h2>Last file remembered</h2>
+      <p id="nothing-saved" class="muted">Checking…</p>
+      <div id="saved" hidden>
+        <dl>
+          <dt>File</dt><dd id="saved-name"></dd>
+          <dt>Bank</dt><dd id="saved-bank"></dd>
+          <dt>Rows</dt><dd id="saved-rows"></dd>
+          <dt>Added</dt><dd id="saved-when"></dd>
+        </dl>
+        <p class="muted">Columns: <span id="saved-columns"></span></p>
+        <button id="forget" type="button" class="button secondary">Forget this file</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Phone check</h2>
+      <dl>
+        <dt>Opened from Home Screen</dt><dd id="check-installed">Checking…</dd>
+        <dt>Storage protected</dt><dd id="check-storage">Checking…</dd>
+        <dt>Ready to work offline</dt><dd id="check-offline">Checking…</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Storage check</h2>
+      <dl>
+        <dt>Times opened</dt><dd id="diag-launches">…</dd>
+        <dt>First opened</dt><dd id="diag-first">…</dd>
+        <dt>Last file saved</dt><dd id="diag-save">…</dd>
+        <dt>Database read</dt><dd id="diag-read">…</dd>
+      </dl>
+      <p id="diag-verdict" class="verdict neutral" role="status">Checking…</p>
+      <button id="retry" type="button" class="button secondary" hidden>Try again</button>
+    </section>
+
+    <p class="muted version">Step 1 test · version 0.2.0</p>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
