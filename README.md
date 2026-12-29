@@ -28,3 +28,17 @@ Do these from the **Home Screen icon**, not Safari.
 ## What is stored
 
 Only the file name, bank, column names, row count and time added. Transactions are not saved yet.
+
+## Updating an app that is already on GitHub (version 0.2.0)
+
+1. Extract the new zip. Open your `spending-app` repository on github.com.
+2. Choose **Add file → Upload files**. Drag in everything inside the extracted folder (the `css`, `js` and `icons` folders too, so the new `js/diag.js` is included). Choose **Commit changes**.
+3. Wait two minutes. On your iPhone, open the app from the Home Screen icon, close it completely (swipe it away), then open it again. The bottom of the page should say **version 0.2.0** and show a **Storage check** card.
+4. Do not delete the old Home Screen icon. A new icon would start with empty storage.
+
+## What the Storage check card tells you
+
+- **Times opened / First opened:** if "Times opened" drops back to 1 after you have used the app, the phone wiped all of the app's storage.
+- **Database read:** OK, or "No answer in time", or an error name. Tap **Try again** if it shows a problem.
+- **The sentence under the rows** says in plain words what it found: saved data found, a second copy restored, or data that has gone.
+- Every file you choose is also kept as a second copy in a different place, and read back to confirm it saved.
