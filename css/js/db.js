@@ -10,12 +10,11 @@ function openDatabase() {
     request.onupgradeneeded = () => request.result.createObjectStore(STORE);
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
-    request.onblocked = () => reject(new Error('The database is blocked by another open copy of the app.'));
   });
 }
 
-// Runs one database action on a fresh connection and waits until it is safely finished.
-async function attempt(mode, action) {
+// Runs one database action and waits until it is safely finished.
+async function run(mode, action) {
   const db = await openDatabase();
   try {
     return await new Promise((resolve, reject) => {
@@ -27,19 +26,6 @@ async function attempt(mode, action) {
     });
   } finally {
     db.close();
-  }
-}
-
-// iPhones can drop the database connection while an app is switched away, and then
-// the next action fails even though the data is fine. So a failed action is tried
-// once more on a brand new connection. A full phone is reported straight away.
-async function run(mode, action) {
-  try {
-    return await attempt(mode, action);
-  } catch (error) {
-    if (error?.name === 'QuotaExceededError') throw error;
-    await new Promise((resolve) => setTimeout(resolve, 200));
-    return attempt(mode, action);
   }
 }
 

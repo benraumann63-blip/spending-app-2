@@ -95,9 +95,3 @@ dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
 
 #saved-columns { overflow-wrap: anywhere; }
 .version { text-align: center; }
-
-/* Storage check result. The words always say what happened; colour only backs them up. */
-.verdict { margin: .75rem 0 0; padding: .6rem .75rem; border-left: 4px solid var(--line); border-radius: 4px; }
-.verdict.good { border-left-color: var(--accent); }
-.verdict.warn { border-left-color: var(--warning); }
-.verdict.bad { border-left-color: #ff8a80; }
