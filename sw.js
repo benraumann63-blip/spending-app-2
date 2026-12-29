@@ -2,7 +2,7 @@
 // Online, it fetches the newest version; offline, it uses the saved copy.
 // Your bank data is not stored here.
 
-const CACHE = 'spending-app-v2';
+const CACHE = 'spending-app-v1';
 const FILES = [
   './',
   'index.html',
@@ -10,7 +10,6 @@ const FILES = [
   'css/styles.css',
   'js/app.js',
   'js/db.js',
-  'js/diag.js',
   'js/core/csvinfo.js',
   'icons/icon-180.png',
   'icons/icon-192.png',
